@@ -4,53 +4,73 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Чат - Num of the Day</title>
-    <link rel="stylesheet" href="main.css">
-    <link rel="shortcut icon" href="logo.jpg"/>
-    <link rel="stylesheet" href="chat.css"/>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="chat.css">
 </head>
 <body>
-
+    <!-- Верхняя панель -->
     <div class="top-bar">
         <a href="index.html" class="back-link">← На главную</a>
-        <span>Чат</span>
+        <span class="page-title">Чат</span>
+        <span class="top-bar-spacer"></span>
     </div>
 
+    <!-- Основная раскладка: сайдбар + окно чата -->
     <div class="chat-layout">
-        <div class="chat-sidebar">
+        <!-- ЛЕВАЯ КОЛОНКА: список диалогов -->
+        <aside class="chat-sidebar" id="chatSidebar">
             <div class="sidebar-header">
                 <span>Диалоги</span>
-                <button class="new-chat-btn" onclick="showNewChatForm()">+ Новый</button>
+                <button class="new-chat-btn" id="newChatBtn">+ Новый</button>
             </div>
             <div class="chat-list" id="chatList">
-                <div style="padding: 20px; text-align: center; color: #99D98C;">Загрузка...</div>
+                <div class="chat-item">
+                    <div class="chat-item-name">Загрузка...</div>
+                    <div class="chat-item-preview">—</div>
+                </div>
             </div>
-        </div>
+        </aside>
 
+<<<<<<< Updated upstream
         <div class="chat-main">
               <div id="emptyState" class="empty-state">
                 <h3>Выберите чат слева</h3>
+=======
+        <!-- ПРАВАЯ КОЛОНКА: окно переписки -->
+        <main class="chat-main">
+            <!-- Состояние 1: чат не выбран -->
+            <div class="empty-state" id="emptyState">
+                <h2>Выберите чат слева</h2>
+>>>>>>> Stashed changes
                 <p>или начните новый диалог</p>
             </div>
 
-            <div id="newChatForm" class="empty-state" style="display: none;">
-                <div class="start-chat-form" style="width: 80%; max-width: 400px;">
-                    <h3 style="margin-top: 0; color: #52B69A;">Новый чат</h3>
-                    <input type="email" id="partnerEmail" placeholder="Email собеседника">
-                    <button class="btn-primary" style="width: 100%;" onclick="startChat()">Найти и начать</button>
-                    <div id="startChatError" class="error-msg"></div>
-                    <button onclick="hideNewChatForm()" style="background: none; border: none; color: #99D98C; margin-top: 10px; cursor: pointer; text-decoration: underline;">Отмена</button>
-                </div>
+            <!-- Состояние 2: форма создания нового чата -->
+            <div class="start-chat-form" id="startChatForm" hidden>
+                <h3>Новый чат</h3>
+                <input type="text" id="chatUserInput" placeholder="Имя собеседника...">
+                <div class="error-msg" id="chatError"></div>
+                <button class="btn btn-primary" id="startChatBtn">Найти и начать</button>
+                <button class="btn btn-secondary" id="cancelChatBtn">Отмена</button>
             </div>
 
-            <div id="activeChat" style="display: none; flex-direction: column; height: 100%;">
-                <div class="chat-header" id="chatHeader">Чат с...</div>
+            <!-- Состояние 3: активный чат -->
+            <div class="chat-view" id="chatView" hidden>
+                <div class="chat-header" id="chatHeaderTitle">
+                    <button class="back-to-list-btn" id="backToListBtn" aria-label="Назад к списку">←</button>
+                    <span>Чат с...</span>
+                </div>
                 <div class="messages-box" id="messagesBox"></div>
                 <div class="input-area">
-                    <input type="text" id="messageInput" placeholder="Напишите сообщение..." onkeypress="handleEnter(event)">
-                    <button class="btn-primary" onclick="sendMessage()">Отправить</button>
+                    <input type="text" id="messageInput" placeholder="Сообщение..." autocomplete="off">
+                    <button class="btn btn-primary" id="sendBtn">Отправить</button>
                 </div>
             </div>
+<<<<<<< Updated upstream
 
+=======
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
         </div>
     </div>
 
@@ -263,5 +283,11 @@
         function handleEnter(e) { if (e.key === 'Enter') sendMessage(); }
         function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
     </script>
+=======
+        </main>
+    </div>
+
+    <script src="chat.js"></script>
+>>>>>>> Stashed changes
 </body>
 </html>

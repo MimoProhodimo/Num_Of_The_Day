@@ -1,8 +1,5 @@
+/* main.css - Стили главной страницы */
 body {
-    background-color: #121212;
-    color: #FFFFFF;
-    font-family: Arial, sans-serif;
-    margin: 0;
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -11,41 +8,41 @@ body {
     min-height: 100vh;
 }
 
-.label { 
-    color: #99D98C; 
-    font-size: 24px; 
-    margin-bottom: 10px; 
+.label {
+    color: #99D98C;
+    font-size: 24px;
+    margin-bottom: 10px;
 }
 
-.number { 
-    color: #52B69A; 
-    font-size: 100px; 
-    font-weight: bold; 
+.number {
+    color: #52B69A;
+    font-size: 100px;
+    font-weight: bold;
 }
 
-.name { 
-    font-size: 32px; 
-    font-weight: bold; 
-    margin-top: 20px; 
+.name {
+    font-size: 32px;
+    font-weight: bold;
+    margin-top: 20px;
 }
 
-.lastname { 
-    font-size: 24px; 
-    color: #D9ED92; 
-    margin-top: 4px; 
+.lastname {
+    font-size: 24px;
+    color: #D9ED92;
+    margin-top: 4px;
 }
 
-.team { 
-    font-size: 18px; 
-    color: #52B69A; 
-    font-weight: bold; 
-    margin-top: 16px; 
+.team {
+    font-size: 18px;
+    color: #52B69A;
+    font-weight: bold;
+    margin-top: 16px;
 }
 
-.country { 
-    font-size: 18px; 
-    color: #99D98C; 
-    margin-top: 4px; 
+.country {
+    font-size: 18px;
+    color: #99D98C;
+    margin-top: 4px;
 }
 
 button {
@@ -61,10 +58,10 @@ button {
     transition: background-color 0.3s;
 }
 
-button:hover { 
-    background-color: #3a9a7f; 
+button:hover {
+    background-color: #3a9a7f;
 }
 
-.loading { 
-    color: #99D98C; 
+.loading {
+    color: #99D98C;
 }

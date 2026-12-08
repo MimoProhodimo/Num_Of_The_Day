@@ -1,0 +1,89 @@
+/* base.css - Общие стили и CSS-переменные */
+:root {
+    --bg-primary: #121212;
+    --bg-secondary: #184E77;
+    --bg-tertiary: #1E6091;
+    --accent-primary: #52B69A;
+    --accent-secondary: #99D98C;
+    --accent-hover: #3a9a7f;
+    --text-primary: #FFFFFF;
+    --text-secondary: #D9ED92;
+    --error: #ff6b6b;
+    --danger: #DC2626;
+    --danger-hover: #b91c1c;
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.btn-primary {
+    background-color: var(--accent-primary);
+    color: var(--bg-secondary);
+}
+
+.btn-primary:hover {
+    background-color: var(--accent-hover);
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--text-primary);
+}
+
+.btn-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.btn-danger {
+    background-color: var(--danger);
+    color: var(--text-primary);
+}
+
+.btn-danger:hover {
+    background-color: var(--danger-hover);
+}
+
+a {
+    color: var(--accent-secondary);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+a:hover {
+    color: var(--accent-primary);
+}
+
+.notification {
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.notification.success {
+    background-color: rgba(82, 182, 154, 0.2);
+    color: var(--accent-primary);
+    border: 1px solid var(--accent-primary);
+}
+
+.notification.error {
+    background-color: rgba(220, 38, 38, 0.2);
+    color: var(--error);
+    border: 1px solid var(--danger);
+}
