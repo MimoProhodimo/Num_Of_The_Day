@@ -110,8 +110,6 @@
             document.getElementById('activeChat').style.display = 'flex';
             document.getElementById('chatHeader').textContent = 'Чат с ' + partnerName;
         }
-
-        // ✅ ДИАГНОСТИЧЕСКИЙ ЗАПРОС: без where и orderBy, фильтрация вручную
         async function loadChatList() {
             const listEl = document.getElementById('chatList');
             console.log('Загрузка чатов для пользователя:', currentUser.uid);
