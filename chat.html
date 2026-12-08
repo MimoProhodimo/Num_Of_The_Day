@@ -112,18 +112,61 @@
             document.getElementById('chatHeader').textContent = `Чат с ${partnerName}`;
         }
 
-        async function loadChatList() {
-            const listEl = document.getElementById('chatList');
-            try {
-                const snapshot = await db.collection('chats')
-                    .where('participants', 'array-contains', currentUser.uid)
-                    .orderBy('lastMessageTime', 'desc')
-                    .get();
+  async function loadChatList() {
+    const listEl = document.getElementById('chatList');
+    
+    console.log('Загрузка чатов для пользователя:', currentUser.uid);
+    
+    try {
+        // ПРОСТОЙ ЗАПРОС — без where и orderBy
+        const snapshot = await db.collection('chats').get();
+        
+        console.log('Всего чатов в базе:', snapshot.size);
+        
+        if (snapshot.empty) {
+            listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: #99D98C;">Нет чатов</div>';
+            return;
+        }
 
-                if (snapshot.empty) {
-                    listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: #99D98C;">Нет активных чатов</div>';
-                    return;
-                }
+        listEl.innerHTML = '';
+        
+        // Фильтруем вручную (без where)
+        for (const doc of snapshot.docs) {
+            const chat = doc.data();
+            const chatId = doc.id;
+            
+            console.log('Чат:', chatId, chat);
+            
+            // Проверяем, участвует ли текущий пользователь
+            if (chat.participants && chat.participants.includes(currentUser.uid)) {
+                const pUid = chat.participants.find(uid => uid !== currentUser.uid);
+                
+                const userDoc = await db.collection('users').doc(pUid).get();
+                const pName = userDoc.data()?.displayName || userDoc.data()?.email || 'Неизвестно';
+
+                const time = chat.lastMessageTime ? chat.lastMessageTime.toDate().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'}) : '';
+
+                const item = document.createElement('div');
+                item.className = 'chat-item';
+                if (currentChatId === chatId) item.classList.add('active');
+                
+                item.innerHTML = `
+                    <div class="chat-item-name">${pName}</div>
+                    <div class="chat-item-preview">${chat.lastMessage || 'Нет сообщений'} • ${time}</div>
+                `;
+                item.onclick = () => openChat(chatId, pUid, pName);
+                listEl.appendChild(item);
+            }
+        }
+        
+        if (listEl.innerHTML === '') {
+            listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: #99D98C;">Нет активных чатов</div>';
+        }
+    } catch (e) {
+        console.error('Ошибка загрузки чатов:', e);
+        listEl.innerHTML = '<div style="padding: 20px; color: #ff6b6b;">Ошибка: ' + e.message + '</div>';
+    }
+}
 
                 listEl.innerHTML = '';
                 for (const doc of snapshot.docs) {
