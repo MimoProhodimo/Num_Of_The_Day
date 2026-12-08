@@ -27,7 +27,7 @@
         </div>
 
         <div class="chat-main">
-              <div id="emptyState" class="empty-state">
+            <div id="emptyState" class="empty-state">
                 <h3>Выберите чат слева</h3>
                 <p>или начните новый диалог</p>
             </div>
@@ -50,14 +50,13 @@
                     <button class="btn-primary" onclick="sendMessage()">Отправить</button>
                 </div>
             </div>
-
         </div>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    
+
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyAWQTRrHHI0u0zuUrTj5vP0F-T0Dbd8kN8",
@@ -67,7 +66,7 @@
             messagingSenderId: "1035941660633",
             appId: "1:1035941660633:web:6e71187a3d5ccc813a7bc8"
         };
-        
+
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         const auth = firebase.auth();
@@ -88,8 +87,8 @@
                 displayName: user.displayName || '',
                 lastSeen: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
-            
-            loadChatList(); 
+
+            loadChatList();
         });
 
         function showNewChatForm() {
@@ -109,91 +108,56 @@
             document.getElementById('emptyState').style.display = 'none';
             document.getElementById('newChatForm').style.display = 'none';
             document.getElementById('activeChat').style.display = 'flex';
-            document.getElementById('chatHeader').textContent = `Чат с ${partnerName}`;
+            document.getElementById('chatHeader').textContent = 'Чат с ' + partnerName;
         }
 
-  async function loadChatList() {
-    const listEl = document.getElementById('chatList');
-    
-    console.log('Загрузка чатов для пользователя:', currentUser.uid);
-    
-    try {
-        // ПРОСТОЙ ЗАПРОС — без where и orderBy
-        const snapshot = await db.collection('chats').get();
-        
-        console.log('Всего чатов в базе:', snapshot.size);
-        
-        if (snapshot.empty) {
-            listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: #99D98C;">Нет чатов</div>';
-            return;
-        }
+        // ✅ ДИАГНОСТИЧЕСКИЙ ЗАПРОС: без where и orderBy, фильтрация вручную
+        async function loadChatList() {
+            const listEl = document.getElementById('chatList');
+            console.log('Загрузка чатов для пользователя:', currentUser.uid);
 
-        listEl.innerHTML = '';
-        
-        // Фильтруем вручную (без where)
-        for (const doc of snapshot.docs) {
-            const chat = doc.data();
-            const chatId = doc.id;
-            
-            console.log('Чат:', chatId, chat);
-            
-            // Проверяем, участвует ли текущий пользователь
-            if (chat.participants && chat.participants.includes(currentUser.uid)) {
-                const pUid = chat.participants.find(uid => uid !== currentUser.uid);
-                
-                const userDoc = await db.collection('users').doc(pUid).get();
-                const pName = userDoc.data()?.displayName || userDoc.data()?.email || 'Неизвестно';
+            try {
+                const snapshot = await db.collection('chats').get();
+                console.log('Всего чатов в базе:', snapshot.size);
 
-                const time = chat.lastMessageTime ? chat.lastMessageTime.toDate().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'}) : '';
-
-                const item = document.createElement('div');
-                item.className = 'chat-item';
-                if (currentChatId === chatId) item.classList.add('active');
-                
-                item.innerHTML = `
-                    <div class="chat-item-name">${pName}</div>
-                    <div class="chat-item-preview">${chat.lastMessage || 'Нет сообщений'} • ${time}</div>
-                `;
-                item.onclick = () => openChat(chatId, pUid, pName);
-                listEl.appendChild(item);
-            }
-        }
-        
-        if (listEl.innerHTML === '') {
-            listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: #99D98C;">Нет активных чатов</div>';
-        }
-    } catch (e) {
-        console.error('Ошибка загрузки чатов:', e);
-        listEl.innerHTML = '<div style="padding: 20px; color: #ff6b6b;">Ошибка: ' + e.message + '</div>';
-    }
-}
+                if (snapshot.empty) {
+                    listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: #99D98C;">Нет чатов</div>';
+                    return;
+                }
 
                 listEl.innerHTML = '';
+                let found = 0;
+
                 for (const doc of snapshot.docs) {
                     const chat = doc.data();
                     const chatId = doc.id;
-                    const pUid = chat.participants.find(uid => uid !== currentUser.uid);
-                    
-                    const userDoc = await db.collection('users').doc(pUid).get();
-                    const pName = userDoc.data()?.displayName || userDoc.data()?.email || 'Неизвестно';
+                    console.log('Чат:', chatId, chat);
 
-                    const time = chat.lastMessageTime ? chat.lastMessageTime.toDate().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'}) : '';
+                    if (chat.participants && chat.participants.includes(currentUser.uid)) {
+                        found++;
+                        const pUid = chat.participants.find(uid => uid !== currentUser.uid);
 
-                    const item = document.createElement('div');
-                    item.className = 'chat-item';
-                    if (currentChatId === chatId) item.classList.add('active');
-                    
-                    item.innerHTML = `
-                        <div class="chat-item-name">${pName}</div>
-                        <div class="chat-item-preview">${chat.lastMessage || 'Нет сообщений'} • ${time}</div>
-                    `;
-                    item.onclick = () => openChat(chatId, pUid, pName);
-                    listEl.appendChild(item);
+                        const userDoc = await db.collection('users').doc(pUid).get();
+                        const pName = (userDoc.data() && userDoc.data().displayName) || (userDoc.data() && userDoc.data().email) || 'Неизвестно';
+
+                        const time = chat.lastMessageTime ? chat.lastMessageTime.toDate().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'}) : '';
+
+                        const item = document.createElement('div');
+                        item.className = 'chat-item';
+                        if (currentChatId === chatId) item.classList.add('active');
+
+                        item.innerHTML = '<div class="chat-item-name">' + pName + '</div><div class="chat-item-preview">' + (chat.lastMessage || 'Нет сообщений') + ' • ' + time + '</div>';
+                        item.onclick = () => openChat(chatId, pUid, pName);
+                        listEl.appendChild(item);
+                    }
+                }
+
+                if (found === 0) {
+                    listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: #99D98C;">Нет активных чатов</div>';
                 }
             } catch (e) {
-                console.error(e);
-                // Если индекса нет, Firebase даст ссылку в консоль. Создай его по ссылке.
-                listEl.innerHTML = '<div style="padding: 20px; color: #ff6b6b;">Ошибка. Проверь консоль (F12)</div>';
+                console.error('Ошибка загрузки чатов:', e);
+                listEl.innerHTML = '<div style="padding: 20px; color: #ff6b6b;">Ошибка: ' + e.message + '</div>';
             }
         }
 
@@ -232,7 +196,7 @@
                 hideNewChatForm();
                 showActiveChat(pName);
                 loadMessages();
-                loadChatList(); 
+                loadChatList();
             } catch (error) {
                 errorEl.textContent = 'Ошибка: ' + error.message;
             }
@@ -241,8 +205,7 @@
         function openChat(chatId, pUid, pName) {
             currentChatId = chatId;
             partnerUid = pUid;
-            
-            document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));            
+            document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));
             showActiveChat(pName);
             loadMessages();
         }
@@ -270,11 +233,11 @@
                     snapshot.forEach(doc => {
                         const msg = doc.data();
                         const isMine = msg.senderId === currentUser.uid;
-                        const time = msg.timestamp?.toDate() ? msg.timestamp.toDate().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'}) : '';
-                        
+                        const time = msg.timestamp && msg.timestamp.toDate() ? msg.timestamp.toDate().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'}) : '';
+
                         const el = document.createElement('div');
-                        el.className = `message ${isMine ? 'mine' : 'theirs'}`;
-                        el.innerHTML = `<div>${escapeHtml(msg.text)}</div><div class="message-time">${time}</div>`;
+                        el.className = 'message ' + (isMine ? 'mine' : 'theirs');
+                        el.innerHTML = '<div>' + escapeHtml(msg.text) + '</div><div class="message-time">' + time + '</div>';
                         box.appendChild(el);
                     });
                     box.scrollTop = box.scrollHeight;
