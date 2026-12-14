@@ -51,3 +51,25 @@
             font-size: 14px;
         }
         .back-link:hover { color: #52B69A; text-decoration: underline; }
+
+.google-btn {
+    width: 100%;
+    padding: 12px;
+    background: #FFFFFF;
+    color: #184E77;
+    border: 1px solid #52B69A;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background 0.2s;
+}
+
+.google-btn:hover {
+    background: #f0f0f0;
+}
