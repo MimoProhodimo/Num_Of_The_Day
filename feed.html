@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лента - Num of the Day</title>
+    <link rel="stylesheet" href="main.css">
+    <link rel="shortcut icon" href="logo.jpg"/>
+</head>
+<body>
+    <a href="index.html" class="back-link">← На главную</a>
+    
+    <div class="feed-container">
+        <h2>Лента</h2>
+        
+        <div class="create-post">
+            <textarea id="postContent" placeholder="Что нового в мире F1?"></textarea>
+            <button onclick="createPost()">Опубликовать</button>
+        </div>
+      
+        <div id="postsList">
+            <div class="empty-state">Загрузка...</div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAWQTRrHHI0u0zuUrTj5vP0F-T0Dbd8kN8",
+            authDomain: "num-of-the-day.firebaseapp.com",
+            projectId: "num-of-the-day",
+            storageBucket: "num-of-the-day.appspot.com",
+            messagingSenderId: "1035941660633",
+            appId: "1:1035941660633:web:6e71187a3d5ccc813a7bc8"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        let currentUser = null;
+        let userLikes = {}; // {postId: true/false}
+
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            currentUser = user;
+            loadPosts();
+        });
+
+        async function createPost() {
+            const content = document.getElementById('postContent').value.trim();
+            if (!content) return;
+
+            try {
+                await db.collection('posts').add({
+                    authorId: currentUser.uid,
+                    authorName: currentUser.displayName || currentUser.email,
+                    content: content,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                    likes: 0
+                });
+                
+                document.getElementById('postContent').value = '';
+                loadPosts(); // Перезагружаем ленту
+            } catch (error) {
+                console.error(error);
+                alert('Ошибка публикации: ' + error.message);
+            }
+        }
+
+        async function loadPosts() {
+            const listEl = document.getElementById('postsList');
+            
+            try {
+                const snapshot = await db.collection('posts')
+                    .orderBy('timestamp', 'desc')
+                    .limit(50)
+                    .get();
+
+                if (snapshot.empty) {
+                    listEl.innerHTML = '<div class="empty-state">Пока нет постов. Будь первым!</div>';
+                    return;
+                }
+
+                listEl.innerHTML = '';
+                
+                for (const doc of snapshot.docs) {
+                    const post = doc.data();
+                    const postId = doc.id;
+                    const isAuthor = post.authorId === currentUser.uid;
+                    const time = post.timestamp ? post.timestamp.toDate().toLocaleString('ru-RU', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    }) : '';
+
+                    const postEl = document.createElement('div');
+                    postEl.className = 'post';
+                    postEl.innerHTML = `
+                        <div class="post-header">
+                            <span class="post-author">${escapeHtml(post.authorName)}</span>
+                            <span class="post-time">${time}</span>
+                        </div>
+                        <div class="post-content">${escapeHtml(post.content)}</div>
+                        <div class="post-actions">
+                            <button class="like-btn" onclick="toggleLike('${postId}', ${post.likes || 0})">
+                                ❤️ ${post.likes || 0}
+                            </button>
+                            ${isAuthor ? `<button class="delete-btn" onclick="deletePost('${postId}')"> Удалить</button>` : ''}
+                        </div>
+                    `;
+                    listEl.appendChild(postEl);
+                }
+            } catch (error) {
+                console.error(error);
+                listEl.innerHTML = '<div class="empty-state">Ошибка загрузки ленты</div>';
+            }
+        }
+
+        async function toggleLike(postId, currentLikes) {
+            const postRef = db.collection('posts').doc(postId);
+            
+            try {
+                const isLiked = userLikes[postId] || false;
+                const newLikes = isLiked ? currentLikes - 1 : currentLikes + 1;
+                
+                await postRef.update({ likes: newLikes });
+                userLikes[postId] = !isLiked;
+                
+                loadPosts(); // Перезагружаем для обновления счётчика
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function deletePost(postId) {
+            if (!confirm('Удалить этот пост?')) return;
+            
+            try {
+                await db.collection('posts').doc(postId).delete();
+                loadPosts();
+            } catch (error) {
+                console.error(error);
+                alert('Ошибка удаления: ' + error.message);
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
