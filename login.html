@@ -7,43 +7,23 @@
     <link rel="stylesheet" href="main.css">
     <link rel="shortcut icon" href="logo.jpg" />
     <link rel="stylesheet" href="login.css"/>
-    <link rel="stylesheet" href="base.css">
 </head>
 <body>
     <div class="app-shell">
         <div class="auth-container">
             <h2 id="authTitle">Вход в аккаунт</h2>
 
-<<<<<<< Updated upstream
-    <div class="auth-container">
-        <h2 id="authTitle">Вход в аккаунт</h2>
-        
-        <input type="email" id="email" placeholder="Email">
-        <input type="password" id="password" placeholder="Пароль (мин. 6 символов)">
-        
-        <button class="auth-btn" onclick="handleAuth()" id="authBtn">Войти</button>
-        
-        <!-- ✅ Кнопка Google -->
-        <button class="google-btn" onclick="signInWithGoogle()">
-            <svg width="18" height="18" viewBox="0 0 48 48">
-                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-            </svg>
-            Войти через Google
-        </button>
-        
-        <div class="error" id="errorText"></div>
-        <div class="success" id="successText"></div>
-        
-        <div class="switch-link" onclick="toggleMode()" id="switchText">
-            Нет аккаунта? Зарегистрироваться
-=======
-            <input type="email" id="email" placeholder="Email">
-            <input type="password" id="password" placeholder="Пароль (мин. 6 символов)">
+            <input type="email" id="email" placeholder="Email" autocomplete="email">
+            <input type="password" id="password" placeholder="Пароль (мин. 6 символов)" autocomplete="current-password">
 
             <button class="btn btn-primary auth-btn" onclick="handleAuth()" id="authBtn">Войти</button>
+
+            <div class="divider">или</div>
+
+            <button class="btn google-btn" type="button" onclick="handleGoogleSignIn()" id="googleBtn">
+                <span class="google-badge" aria-hidden="true">G</span>
+                <span>Войти через Google</span>
+            </button>
 
             <div class="error" id="errorText"></div>
             <div class="success" id="successText"></div>
@@ -53,19 +33,13 @@
             </div>
 
             <a href="index.html" class="back-link">На главную</a>
->>>>>>> Stashed changes
         </div>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-<<<<<<< Updated upstream
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-    
-=======
     <script src="notifications.js"></script>
 
->>>>>>> Stashed changes
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyAWQTRrHHI0u0zuUrTj5vP0F-T0Dbd8kN8",
@@ -78,32 +52,44 @@
 
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
-        const db = firebase.firestore();
 
         let isLoginMode = true;
+        let isSubmitting = false;
 
         function toggleMode() {
             isLoginMode = !isLoginMode;
+            const passwordInput = document.getElementById('password');
+
             if (isLoginMode) {
                 document.getElementById('authTitle').textContent = 'Вход в аккаунт';
                 document.getElementById('authBtn').textContent = 'Войти';
                 document.getElementById('switchText').textContent = 'Нет аккаунта? Зарегистрироваться';
+                passwordInput.setAttribute('autocomplete', 'current-password');
             } else {
                 document.getElementById('authTitle').textContent = 'Регистрация';
                 document.getElementById('authBtn').textContent = 'Зарегистрироваться';
                 document.getElementById('switchText').textContent = 'Уже есть аккаунт? Войти';
+                passwordInput.setAttribute('autocomplete', 'new-password');
             }
             document.getElementById('errorText').textContent = '';
             document.getElementById('successText').textContent = '';
-            document.getElementById('email').value = '';
-            document.getElementById('password').value = '';
+        }
+
+        function redirectAfterAuth(message) {
+            document.getElementById('successText').textContent = message;
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 800);
         }
 
         async function handleAuth() {
+            if (isSubmitting) return;
+
             const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
             const errorText = document.getElementById('errorText');
             const successText = document.getElementById('successText');
+            const authBtn = document.getElementById('authBtn');
 
             errorText.textContent = '';
             successText.textContent = '';
@@ -113,53 +99,67 @@
                 return;
             }
 
+            isSubmitting = true;
+            authBtn.disabled = true;
+
             try {
                 if (!isLoginMode) {
                     await auth.createUserWithEmailAndPassword(email, password);
-                    successText.textContent = 'Регистрация успешна! Перенаправление...';
-                    setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+                    redirectAfterAuth('Регистрация успешна! Перенаправление...');
                 } else {
                     await auth.signInWithEmailAndPassword(email, password);
-                    successText.textContent = 'Вход выполнен! Перенаправление...';
-                    setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+                    redirectAfterAuth('Вход выполнен! Перенаправление...');
                 }
             } catch (error) {
                 const errors = {
                     'auth/user-not-found': 'Пользователь не найден',
                     'auth/wrong-password': 'Неверный пароль',
+                    'auth/invalid-credential': 'Неверный email или пароль',
                     'auth/email-already-in-use': 'Этот email уже зарегистрирован',
                     'auth/weak-password': 'Пароль слишком слабый (минимум 6 символов)',
                     'auth/invalid-email': 'Некорректный формат email',
                     'auth/configuration-not-found': 'Firebase Auth не включен в консоли'
                 };
                 errorText.textContent = errors[error.code] || 'Ошибка: ' + error.message;
+                isSubmitting = false;
+                authBtn.disabled = false;
             }
         }
 
-        // ✅ Функция входа через Google
-        async function signInWithGoogle() {
-            const provider = new firebase.auth.GoogleAuthProvider();
+        async function handleGoogleSignIn() {
+            if (isSubmitting) return;
+
+            const errorText = document.getElementById('errorText');
+            const successText = document.getElementById('successText');
+            const googleBtn = document.getElementById('googleBtn');
+
+            errorText.textContent = '';
+            successText.textContent = '';
+            isSubmitting = true;
+            googleBtn.disabled = true;
+
             try {
-                const result = await auth.signInWithPopup(provider);
-                const user = result.user;
-                
-                // Сохраняем данные в Firestore
-                await db.collection('users').doc(user.uid).set({
-                    email: user.email,
-                    displayName: user.displayName || '',
-                    photoURL: user.photoURL || '',
-                    lastSeen: firebase.firestore.FieldValue.serverTimestamp()
-                }, { merge: true });
-                
-                // onAuthStateChanged сам редиректнет на index.html
+                const provider = new firebase.auth.GoogleAuthProvider();
+                await auth.signInWithPopup(provider);
+                redirectAfterAuth('Вход через Google выполнен! Перенаправление...');
             } catch (error) {
-                console.error(error);
-                document.getElementById('errorText').textContent = 'Ошибка входа через Google: ' + error.message;
+                if (error.code === 'auth/popup-blocked') {
+                    const provider = new firebase.auth.GoogleAuthProvider();
+                    await auth.signInWithRedirect(provider);
+                    return;
+                }
+                const errors = {
+                    'auth/popup-closed-by-user': 'Окно входа закрыто',
+                    'auth/account-exists-with-different-credential': 'Аккаунт уже привязан к другому способу входа'
+                };
+                errorText.textContent = errors[error.code] || 'Ошибка входа через Google: ' + error.message;
+                isSubmitting = false;
+                googleBtn.disabled = false;
             }
         }
 
         auth.onAuthStateChanged((user) => {
-            if (user) {
+            if (user && !isSubmitting) {
                 window.location.href = 'index.html';
             }
         });

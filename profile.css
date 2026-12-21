@@ -1,11 +1,11 @@
 .profile-container {
     max-width: 520px;
     width: 100%;
-    background-color: var(--surface);
+    background-color: var(--surface-elevated);
     border: 1px solid var(--border);
     padding: 26px 20px;
     border-radius: 14px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
 }
 
 .profile-header {
@@ -19,7 +19,7 @@
 }
 
 .section {
-    background-color: var(--bg-main);
+    background-color: var(--surface);
     border: 1px solid var(--border);
     padding: 18px;
     border-radius: 10px;
@@ -39,7 +39,7 @@
     align-items: center;
     gap: 10px;
     padding: 10px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .info-row:last-child {
@@ -83,7 +83,7 @@
 }
 
 .stat-card {
-    background-color: var(--surface);
+    background-color: var(--surface-elevated);
     border: 1px solid var(--border);
     padding: 18px;
     border-radius: 10px;
