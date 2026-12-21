@@ -38,6 +38,7 @@
 
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <script src="notifications.js"></script>
 
     <script>
@@ -52,6 +53,7 @@
 
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
+        const db = firebase.firestore();
 
         let isLoginMode = true;
         let isSubmitting = false;
@@ -140,7 +142,17 @@
 
             try {
                 const provider = new firebase.auth.GoogleAuthProvider();
-                await auth.signInWithPopup(provider);
+                const result = await auth.signInWithPopup(provider);
+                const user = result.user;
+
+                // Сохраняем данные в Firestore
+                await db.collection('users').doc(user.uid).set({
+                    email: user.email,
+                    displayName: user.displayName || '',
+                    photoURL: user.photoURL || '',
+                    lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
                 redirectAfterAuth('Вход через Google выполнен! Перенаправление...');
             } catch (error) {
                 if (error.code === 'auth/popup-blocked') {
@@ -148,11 +160,17 @@
                     await auth.signInWithRedirect(provider);
                     return;
                 }
-                const errors = {
-                    'auth/popup-closed-by-user': 'Окно входа закрыто',
-                    'auth/account-exists-with-different-credential': 'Аккаунт уже привязан к другому способу входа'
-                };
-                errorText.textContent = errors[error.code] || 'Ошибка входа через Google: ' + error.message;
+                if (error.code === 'auth/popup-closed-by-user') {
+                    isSubmitting = false;
+                    googleBtn.disabled = false;
+                    return;
+                }
+                if (error.code === 'auth/account-exists-with-different-credential') {
+                    const email = error.customData?.email || 'этот email';
+                    errorText.textContent = `Аккаунт ${email} уже создан через другой способ входа. Войдите по email/паролю, затем привяжите Google в профиле.`;
+                } else {
+                    errorText.textContent = 'Ошибка входа через Google: ' + error.message;
+                }
                 isSubmitting = false;
                 googleBtn.disabled = false;
             }
