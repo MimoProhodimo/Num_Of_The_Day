@@ -8,28 +8,37 @@
     <link rel="stylesheet" href="main.css"/>
 </head>
 <body>
+    <div class="app-shell">
+        <div class="top-bar">
+            <strong>Num of the Day</strong>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="calendar.html" class="btn btn-secondary">Календарь</a>
+                <button onclick="goToChats()" id="chatsBtn" class="btn btn-primary" style="display: none;">Чаты</button>
+                <button onclick="goToLogin()" id="loginBtn" class="btn btn-primary">Войти</button>
+                <button onclick="goToProfile()" id="profileBtn" class="btn btn-secondary" style="display: none;">Профиль</button>
+            </div>
+        </div>
 
-    <div class="label">Число дня</div>
-    <div class="number" id="number">--</div>
-    <div class="name" id="name">Загрузка...</div>
-    <div class="lastname" id="lastname"></div>
-    <div class="team" id="team"></div>
-    <div class="country" id="country"></div>
-    
-    <button onclick="getNewDriver()">Новый гонщик</button>
+        <div class="card-panel driver-card">
+            <div class="label">Число дня</div>
+            <div class="number" id="number">--</div>
+            <div class="name" id="name">Загрузка...</div>
+            <div class="lastname" id="lastname"></div>
+            <div class="team" id="team"></div>
+            <div class="country" id="country"></div>
 
-    <br>
-    <a href="calendar.html" style="color: #99D98C; text-decoration: none; margin-top: 20px; display: inline-block;">Календарь</a>
-    <button onclick="goToChats()" id="chatsBtn" style="display: none; background: #52B69A; color: #184E77; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; margin-right: 10px;">Чаты</button>
-    <br><br>
-   <button onclick="goToLogin()" id="loginBtn" style="background: #52B69A; color: #184E77; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; margin-right: 10px;">Войти</button>
-<button onclick="goToProfile()" id="profileBtn" style="display: none; background: #1E6091; color: white; border: 1px solid #52B69A; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; margin-right: 10px;">Профиль</button>    
+            <div class="actions-row">
+                <button class="btn btn-primary" onclick="getNewDriver()">Новый гонщик</button>
+            </div>
+        </div>
+    </div>
 
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    
-        <script>
+    <script src="notifications.js"></script>
+
+    <script>
         const firebaseConfig = {
             apiKey: "AIzaSyAWQTRrHHI0u0zuUrTj5vP0F-T0Dbd8kN8",
             authDomain: "num-of-the-day.firebaseapp.com",
@@ -38,53 +47,39 @@
             messagingSenderId: "1035941660633",
             appId: "1:1035941660633:web:6e71187a3d5ccc813a7bc8"
         };
-        
+
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         const auth = firebase.auth();
 
         let currentUser = null;
 
-auth.onAuthStateChanged((user) => {
-    currentUser = user;
-    
-    if (user) {
-        document.getElementById('loginBtn').style.display = 'none';
-        document.getElementById('profileBtn').style.display = 'inline-block';
-        document.getElementById('chatsBtn').style.display = 'inline-block';
-        
-        db.collection('users').doc(user.uid).set({
-            email: user.email,
-            displayName: user.displayName || '',
-            lastSeen: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true }).catch((error) => {
-            console.error('Ошибка сохранения профиля:', error);
+        auth.onAuthStateChanged((user) => {
+            currentUser = user;
+
+            if (user) {
+                document.getElementById('loginBtn').style.display = 'none';
+                document.getElementById('profileBtn').style.display = 'inline-flex';
+                document.getElementById('chatsBtn').style.display = 'inline-flex';
+
+                db.collection('users').doc(user.uid).set({
+                    email: user.email,
+                    displayName: user.displayName || '',
+                    lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true }).catch((error) => {
+                    console.error('Ошибка сохранения профиля:', error);
+                });
+            } else {
+                document.getElementById('loginBtn').style.display = 'inline-flex';
+                document.getElementById('profileBtn').style.display = 'none';
+                document.getElementById('chatsBtn').style.display = 'none';
+            }
+            initApp();
         });
-    } else {
-        document.getElementById('loginBtn').style.display = 'inline-block';
-        document.getElementById('profileBtn').style.display = 'none';
-        document.getElementById('chatsBtn').style.display = 'none';
-    }
-        initApp();
-});
 
-        function goToLogin() {
-            window.location.href = 'login.html';
-        }
-
-        function goToProfile() {
-            window.location.href = 'profile.html';
-        }
-
-        function logout() {
-            auth.signOut().then(() => {
-                location.reload();
-            });
-        }
-
-            function goToChats() {
-    window.location.href = 'chat.html';
-}
+        function goToLogin() { window.location.href = 'login.html'; }
+        function goToProfile() { window.location.href = 'profile.html'; }
+        function goToChats() { window.location.href = 'chat.html'; }
 
         function getCurrentDate() {
             return new Date().toISOString().split('T')[0];
@@ -120,16 +115,17 @@ auth.onAuthStateChanged((user) => {
             const driver = await fetchNewDriver();
             if (driver) {
                 const today = getCurrentDate();
-                
+                const payload = {
+                    Num: driver.Num || driver.num,
+                    Name: driver.Name || driver.name,
+                    LName: driver.LName || driver.lastname,
+                    Team: driver.Team || driver.team,
+                    Country: driver.Country || driver.country,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
                 if (currentUser) {
-                    await db.collection('users').doc(currentUser.uid).collection('todayDriver').doc(today).set({
-                        Num: driver.Num || driver.num,
-                        Name: driver.Name || driver.name,
-                        LName: driver.LName || driver.lastname,
-                        Team: driver.Team || driver.team,
-                        Country: driver.Country || driver.country,
-                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
-                    });
+                    await db.collection('users').doc(currentUser.uid).collection('todayDriver').doc(today).set(payload);
                 } else {
                     localStorage.setItem('driver_data', JSON.stringify(driver));
                     localStorage.setItem('driver_date', today);
@@ -139,62 +135,55 @@ auth.onAuthStateChanged((user) => {
         }
 
         async function initApp() {
-    const today = getCurrentDate();
-    
-    if (currentUser) {
-        try {
-            const doc = await db.collection('users').doc(currentUser.uid).collection('todayDriver').doc(today).get();
-            if (doc.exists) {
-                const data = doc.data();
-                
-                let driver;
-                if (data.driver) {
-                    driver = data.driver;
-                } else {
-                    driver = {
-                        Num: data.Num,
-                        Name: data.Name,
-                        LName: data.LName,
-                        Team: data.Team,
-                        Country: data.Country
-                    };
-                }
-                
-                if (driver.Num || driver.Name) {
-                    displayDriver(driver);
-                    return;
-                }
-            }
-        } catch (error) {
-            console.error('Ошибка загрузки из Firestore:', error);
-        }
-    }
-    
-    const savedDriverJSON = localStorage.getItem('driver_data');
-    const savedDate = localStorage.getItem('driver_date');
-    
-    if (savedDriverJSON && savedDate === today) {
-        displayDriver(JSON.parse(savedDriverJSON));
-    } else {
-        const driver = await fetchNewDriver();
-        if (driver) {
+            const today = getCurrentDate();
+
             if (currentUser) {
-                await db.collection('users').doc(currentUser.uid).collection('todayDriver').doc(today).set({
-                    Num: driver.Num || driver.num,
-                    Name: driver.Name || driver.name,
-                    LName: driver.LName || driver.lastname,
-                    Team: driver.Team || driver.team,
-                    Country: driver.Country || driver.country,
-                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
-                });
-            } else {
-                localStorage.setItem('driver_data', JSON.stringify(driver));
-                localStorage.setItem('driver_date', today);
+                try {
+                    const doc = await db.collection('users').doc(currentUser.uid).collection('todayDriver').doc(today).get();
+                    if (doc.exists) {
+                        const data = doc.data();
+                        const driver = data.driver || {
+                            Num: data.Num,
+                            Name: data.Name,
+                            LName: data.LName,
+                            Team: data.Team,
+                            Country: data.Country
+                        };
+                        if (driver.Num || driver.Name) {
+                            displayDriver(driver);
+                            return;
+                        }
+                    }
+                } catch (error) {
+                    console.error('Ошибка загрузки из Firestore:', error);
+                }
             }
-            displayDriver(driver);
+
+            const savedDriverJSON = localStorage.getItem('driver_data');
+            const savedDate = localStorage.getItem('driver_date');
+
+            if (savedDriverJSON && savedDate === today) {
+                displayDriver(JSON.parse(savedDriverJSON));
+            } else {
+                const driver = await fetchNewDriver();
+                if (driver) {
+                    if (currentUser) {
+                        await db.collection('users').doc(currentUser.uid).collection('todayDriver').doc(today).set({
+                            Num: driver.Num || driver.num,
+                            Name: driver.Name || driver.name,
+                            LName: driver.LName || driver.lastname,
+                            Team: driver.Team || driver.team,
+                            Country: driver.Country || driver.country,
+                            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    } else {
+                        localStorage.setItem('driver_data', JSON.stringify(driver));
+                        localStorage.setItem('driver_date', today);
+                    }
+                    displayDriver(driver);
+                }
+            }
         }
-    }
-}
     </script>
 </body>
 </html>

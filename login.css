@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
         .auth-container {
             max-width: 400px;
             width: 90%;
@@ -73,3 +74,82 @@
 .google-btn:hover {
     background: #f0f0f0;
 }
+=======
+.auth-container {
+    max-width: 420px;
+    width: 100%;
+    margin: 24px auto;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    padding: 32px 22px;
+    border-radius: 14px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    text-align: center;
+}
+
+.auth-container h2 {
+    color: var(--accent);
+    margin: 0 0 24px 0;
+}
+
+.auth-container input {
+    width: 100%;
+    padding: 13px 14px;
+    margin-bottom: 14px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    color: #FFFFFF;
+    font-size: 16px;
+}
+
+.auth-container input::placeholder {
+    color: var(--text-soft);
+}
+
+.auth-btn {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.error {
+    color: #ff6b6b;
+    margin-top: 12px;
+    min-height: 20px;
+    font-size: 14px;
+}
+
+.success {
+    color: var(--accent);
+    margin-top: 12px;
+    min-height: 20px;
+    font-size: 14px;
+}
+
+.switch-link {
+    margin-top: 18px;
+    color: var(--text-soft);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 6px;
+}
+
+.switch-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 14px;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 14px;
+    padding: 6px;
+}
+
+.back-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+>>>>>>> Stashed changes

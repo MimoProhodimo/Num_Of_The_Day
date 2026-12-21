@@ -8,14 +8,13 @@
     <link rel="shortcut icon" href="logo.jpg"/>
     <link rel="stylesheet" href="chat.css"/>
 </head>
-<body>
-
+<body class="chat-page">
     <div class="top-bar">
-        <span>Чат</span>
-        <a href="index.html" class="back-link">← На главную</a>
+        <strong>Чат</strong>
+        <a href="index.html" class="btn btn-secondary">← На главную</a>
     </div>
 
-    <div class="chat-layout">
+    <div class="chat-layout" id="chatLayout">
         <div class="chat-sidebar">
             <div class="sidebar-header">
                 <span>Диалоги</span>
@@ -27,37 +26,43 @@
         </div>
 
         <div class="chat-main">
-              <div id="emptyState" class="empty-state">
+            <div id="emptyState" class="empty-state">
                 <h3>Выберите чат слева</h3>
                 <p>или начните новый диалог</p>
             </div>
 
             <div id="newChatForm" class="empty-state" style="display: none;">
-                <div class="start-chat-form" style="width: 80%; max-width: 400px;">
-                    <h3 style="margin-top: 0; color: #52B69A;">Новый чат</h3>
+                <div class="start-chat-form" style="width: 100%; max-width: 400px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h3 style="margin: 0; color: #52B69A;">Новый чат</h3>
+                        <button class="mobile-back-btn" onclick="closeMobileChatView()">← Диалоги</button>
+                    </div>
                     <input type="email" id="partnerEmail" placeholder="Email собеседника">
-                    <button class="btn-primary" style="width: 100%;" onclick="startChat()">Найти и начать</button>
+                    <button class="btn btn-primary" style="width: 100%;" onclick="startChat()">Найти и начать</button>
                     <div id="startChatError" class="error-msg"></div>
                     <button onclick="hideNewChatForm()" style="background: none; border: none; color: #99D98C; margin-top: 10px; cursor: pointer; text-decoration: underline;">Отмена</button>
                 </div>
             </div>
 
             <div id="activeChat" style="display: none; flex-direction: column; height: 100%;">
-                <div class="chat-header" id="chatHeader">Чат с...</div>
+                <div class="chat-header">
+                    <button class="mobile-back-btn" onclick="closeMobileChatView()">← Диалоги</button>
+                    <span id="chatHeader">Чат с...</span>
+                </div>
                 <div class="messages-box" id="messagesBox"></div>
                 <div class="input-area">
                     <input type="text" id="messageInput" placeholder="Напишите сообщение..." onkeypress="handleEnter(event)">
-                    <button class="btn-primary" onclick="sendMessage()">Отправить</button>
+                    <button class="btn btn-primary" onclick="sendMessage()">Отправить</button>
                 </div>
             </div>
-
         </div>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    
+    <script src="notifications.js"></script>
+
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyAWQTRrHHI0u0zuUrTj5vP0F-T0Dbd8kN8",
@@ -67,7 +72,7 @@
             messagingSenderId: "1035941660633",
             appId: "1:1035941660633:web:6e71187a3d5ccc813a7bc8"
         };
-        
+
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         const auth = firebase.auth();
@@ -88,9 +93,17 @@
                 displayName: user.displayName || '',
                 lastSeen: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
-            
-            loadChatList(); 
+
+            loadChatList();
         });
+
+        function setMobileChatOpen(isOpen) {
+            document.getElementById('chatLayout').classList.toggle('chat-open', isOpen);
+        }
+
+        function closeMobileChatView() {
+            setMobileChatOpen(false);
+        }
 
         function showNewChatForm() {
             document.getElementById('emptyState').style.display = 'none';
@@ -98,11 +111,17 @@
             document.getElementById('newChatForm').style.display = 'flex';
             document.getElementById('partnerEmail').value = '';
             document.getElementById('startChatError').textContent = '';
+            setMobileChatOpen(true);
         }
 
         function hideNewChatForm() {
             document.getElementById('newChatForm').style.display = 'none';
-            document.getElementById('emptyState').style.display = 'flex';
+            if (currentChatId) {
+                document.getElementById('activeChat').style.display = 'flex';
+            } else {
+                document.getElementById('emptyState').style.display = 'flex';
+                setMobileChatOpen(false);
+            }
         }
 
         function showActiveChat(partnerName) {
@@ -110,6 +129,13 @@
             document.getElementById('newChatForm').style.display = 'none';
             document.getElementById('activeChat').style.display = 'flex';
             document.getElementById('chatHeader').textContent = `Чат с ${partnerName}`;
+            setMobileChatOpen(true);
+        }
+
+        function highlightActiveChat(chatId) {
+            document.querySelectorAll('.chat-item').forEach(el => {
+                el.classList.toggle('active', el.dataset.chatId === chatId);
+            });
         }
 
         async function loadChatList() {
@@ -130,26 +156,25 @@
                     const chat = doc.data();
                     const chatId = doc.id;
                     const pUid = chat.participants.find(uid => uid !== currentUser.uid);
-                    
+
                     const userDoc = await db.collection('users').doc(pUid).get();
                     const pName = userDoc.data()?.displayName || userDoc.data()?.email || 'Неизвестно';
-
-                    const time = chat.lastMessageTime ? chat.lastMessageTime.toDate().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'}) : '';
+                    const time = chat.lastMessageTime ? chat.lastMessageTime.toDate().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
 
                     const item = document.createElement('div');
                     item.className = 'chat-item';
+                    item.dataset.chatId = chatId;
                     if (currentChatId === chatId) item.classList.add('active');
-                    
+
                     item.innerHTML = `
-                        <div class="chat-item-name">${pName}</div>
-                        <div class="chat-item-preview">${chat.lastMessage || 'Нет сообщений'} • ${time}</div>
+                        <div class="chat-item-name">${escapeHtml(pName)}</div>
+                        <div class="chat-item-preview">${escapeHtml(chat.lastMessage || 'Нет сообщений')} • ${time}</div>
                     `;
                     item.onclick = () => openChat(chatId, pUid, pName);
                     listEl.appendChild(item);
                 }
             } catch (e) {
                 console.error(e);
-                // Если индекса нет, Firebase даст ссылку в консоль. Создай его по ссылке.
                 listEl.innerHTML = '<div style="padding: 20px; color: #ff6b6b;">Ошибка. Проверь консоль (F12)</div>';
             }
         }
@@ -177,19 +202,26 @@
                 currentChatId = getChatId(currentUser.uid, partnerUid);
 
                 const chatDoc = await db.collection('chats').doc(currentChatId).get();
-                if (!chatDoc.exists) {
+                const isNewChat = !chatDoc.exists;
+                if (isNewChat) {
                     await db.collection('chats').doc(currentChatId).set({
                         participants: [currentUser.uid, partnerUid],
                         lastMessage: '',
                         lastMessageTime: firebase.firestore.FieldValue.serverTimestamp(),
                         lastMessageBy: currentUser.uid
                     });
+
+                    AppNotify.notify(
+                        'Новый чат создан',
+                        `Диалог с ${pName} добавлен в список`,
+                        'chat.html'
+                    );
                 }
 
-                hideNewChatForm();
                 showActiveChat(pName);
+                highlightActiveChat(currentChatId);
                 loadMessages();
-                loadChatList(); 
+                loadChatList();
             } catch (error) {
                 errorEl.textContent = 'Ошибка: ' + error.message;
             }
@@ -198,8 +230,8 @@
         function openChat(chatId, pUid, pName) {
             currentChatId = chatId;
             partnerUid = pUid;
-            
-            document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));            
+
+            highlightActiveChat(chatId);
             showActiveChat(pName);
             loadMessages();
         }
@@ -227,8 +259,8 @@
                     snapshot.forEach(doc => {
                         const msg = doc.data();
                         const isMine = msg.senderId === currentUser.uid;
-                        const time = msg.timestamp?.toDate() ? msg.timestamp.toDate().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'}) : '';
-                        
+                        const time = msg.timestamp?.toDate() ? msg.timestamp.toDate().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
+
                         const el = document.createElement('div');
                         el.className = `message ${isMine ? 'mine' : 'theirs'}`;
                         el.innerHTML = `<div>${escapeHtml(msg.text)}</div><div class="message-time">${time}</div>`;

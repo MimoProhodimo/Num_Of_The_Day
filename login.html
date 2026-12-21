@@ -10,7 +10,11 @@
     <link rel="stylesheet" href="base.css">
 </head>
 <body>
+    <div class="app-shell">
+        <div class="auth-container">
+            <h2 id="authTitle">Вход в аккаунт</h2>
 
+<<<<<<< Updated upstream
     <div class="auth-container">
         <h2 id="authTitle">Вход в аккаунт</h2>
         
@@ -35,15 +39,33 @@
         
         <div class="switch-link" onclick="toggleMode()" id="switchText">
             Нет аккаунта? Зарегистрироваться
+=======
+            <input type="email" id="email" placeholder="Email">
+            <input type="password" id="password" placeholder="Пароль (мин. 6 символов)">
+
+            <button class="btn btn-primary auth-btn" onclick="handleAuth()" id="authBtn">Войти</button>
+
+            <div class="error" id="errorText"></div>
+            <div class="success" id="successText"></div>
+
+            <div class="switch-link" onclick="toggleMode()" id="switchText">
+                Нет аккаунта? Зарегистрироваться
+            </div>
+
+            <a href="index.html" class="back-link">На главную</a>
+>>>>>>> Stashed changes
         </div>
-        
-        <a href="index.html" class="back-link">На главную</a>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<<<<<<< Updated upstream
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     
+=======
+    <script src="notifications.js"></script>
+
+>>>>>>> Stashed changes
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyAWQTRrHHI0u0zuUrTj5vP0F-T0Dbd8kN8",
@@ -53,7 +75,7 @@
             messagingSenderId: "1035941660633",
             appId: "1:1035941660633:web:6e71187a3d5ccc813a7bc8"
         };
-        
+
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.firestore();
@@ -82,10 +104,10 @@
             const password = document.getElementById('password').value;
             const errorText = document.getElementById('errorText');
             const successText = document.getElementById('successText');
-            
+
             errorText.textContent = '';
             successText.textContent = '';
-            
+
             if (!email || !password) {
                 errorText.textContent = 'Заполни все поля!';
                 return;
@@ -93,27 +115,15 @@
 
             try {
                 if (!isLoginMode) {
-                    console.log("Регистрация...", email);
-                    const userCredential = await auth.createUserWithEmailAndPassword(email, password);
-                    console.log("Успешно зарегистрирован:", userCredential.user.email);
+                    await auth.createUserWithEmailAndPassword(email, password);
                     successText.textContent = 'Регистрация успешна! Перенаправление...';
-                    
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 1000);
-                    
+                    setTimeout(() => { window.location.href = 'index.html'; }, 1000);
                 } else {
-                    console.log("Вход...", email);
                     await auth.signInWithEmailAndPassword(email, password);
-                    console.log("Успешный вход!");
                     successText.textContent = 'Вход выполнен! Перенаправление...';
-                    
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 1000);
+                    setTimeout(() => { window.location.href = 'index.html'; }, 1000);
                 }
             } catch (error) {
-                console.error("Ошибка:", error.code, error.message);
                 const errors = {
                     'auth/user-not-found': 'Пользователь не найден',
                     'auth/wrong-password': 'Неверный пароль',
@@ -149,7 +159,6 @@
         }
 
         auth.onAuthStateChanged((user) => {
-            console.log("onAuthStateChanged:", user ? user.email : 'нет пользователя');
             if (user) {
                 window.location.href = 'index.html';
             }

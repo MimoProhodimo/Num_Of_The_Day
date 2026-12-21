@@ -9,27 +9,33 @@
     <link rel="stylesheet" href="calendar.css">
 </head>
 <body>
+    <div class="app-shell">
+        <div class="top-bar">
+            <strong>Календарь</strong>
+            <a href="index.html" class="btn btn-secondary">← Назад к гонщику</a>
+        </div>
 
-    <div class="header">
-        <button class="nav-btn" onclick="changeMonth(-1)">&#10094;</button>
-        <div class="month-title" id="monthTitle">Сентябрь 2026</div>
-        <button class="nav-btn" onclick="changeMonth(1)">&#10095;</button>
+        <div class="card-panel calendar-card">
+            <div class="header">
+                <button class="nav-btn" onclick="changeMonth(-1)">&#10094;</button>
+                <div class="month-title" id="monthTitle">Сентябрь 2026</div>
+                <button class="nav-btn" onclick="changeMonth(1)">&#10095;</button>
+            </div>
+
+            <div class="stats" id="statsText">0 дн.</div>
+            <div class="weekdays">
+                <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
     </div>
-
-    <div class="stats" id="statsText">0 дн.</div>
-    <div class="weekdays">
-        <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
-    </div>
-
-    <div class="calendar-grid" id="calendarGrid">
-    </div>
-
-    <a href="index.html" class="back-btn" style="color: white; text-decoration: none;">Назад к гонщику</a>
 
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    
+    <script src="notifications.js"></script>
+
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyAWQTRrHHI0u0zuUrTj5vP0F-T0Dbd8kN8",
@@ -39,7 +45,7 @@
             messagingSenderId: "1035941660633",
             appId: "1:1035941660633:web:6e71187a3d5ccc813a7bc8"
         };
-        
+
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         const auth = firebase.auth();
@@ -51,17 +57,15 @@
         auth.onAuthStateChanged((user) => {
             currentUser = user;
             if (user) {
-                document.getElementById('syncStatus');
                 loadCalendarFromFirestore();
             } else {
-                document.getElementById('syncStatus');
                 loadCalendarFromLocalStorage();
             }
         });
 
         async function loadCalendarFromFirestore() {
             if (!currentUser) return;
-            
+
             try {
                 const snapshot = await db.collection('users').doc(currentUser.uid).collection('calendar').get();
                 activeDates.clear();
@@ -83,25 +87,40 @@
         }
 
         async function toggleDate(dateStr) {
+            const isActive = activeDates.has(dateStr);
+            const nextActive = !isActive;
+
             if (currentUser) {
-                const isActive = activeDates.has(dateStr);
                 await db.collection('users').doc(currentUser.uid).collection('calendar').doc(dateStr).set({
-                    active: !isActive,
+                    active: nextActive,
                     timestamp: firebase.firestore.FieldValue.serverTimestamp()
                 });
-                if (isActive) {
-                    activeDates.delete(dateStr);
-                } else {
-                    activeDates.add(dateStr);
-                }
             } else {
-                if (activeDates.has(dateStr)) {
-                    activeDates.delete(dateStr);
-                } else {
-                    activeDates.add(dateStr);
-                }
-                localStorage.setItem('activeDates', JSON.stringify([...activeDates]));
+                const set = new Set(JSON.parse(localStorage.getItem('activeDates') || '[]'));
+                if (nextActive) set.add(dateStr);
+                else set.delete(dateStr);
+                localStorage.setItem('activeDates', JSON.stringify([...set]));
             }
+
+            if (nextActive) {
+                activeDates.add(dateStr);
+                let driverLabel = '';
+                if (currentUser) {
+                    const doc = await db.collection('users').doc(currentUser.uid).collection('todayDriver').doc(dateStr).get();
+                    if (doc.exists) {
+                        const d = doc.data();
+                        driverLabel = ` — ${d.Name || ''} ${d.LName || ''} (#${d.Num || '?'})`.trim();
+                    }
+                }
+                AppNotify.notify(
+                    'Гонщик добавлен в календарь',
+                    `Дата ${dateStr} отмечена${driverLabel}`,
+                    'calendar.html'
+                );
+            } else {
+                activeDates.delete(dateStr);
+            }
+
             renderCalendar();
         }
 
@@ -114,7 +133,7 @@
             const grid = document.getElementById('calendarGrid');
             const title = document.getElementById('monthTitle');
             const stats = document.getElementById('statsText');
-            
+
             grid.innerHTML = '';
             const year = displayDate.getFullYear();
             const month = displayDate.getMonth();
@@ -124,7 +143,7 @@
 
             const firstDay = new Date(year, month, 1);
             const lastDay = new Date(year, month + 1, 0).getDate();
-            
+
             let startDayIndex = firstDay.getDay() - 1;
             if (startDayIndex === -1) startDayIndex = 6;
 

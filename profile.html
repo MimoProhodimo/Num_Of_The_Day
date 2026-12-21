@@ -9,80 +9,86 @@
     <link rel="shortcut icon" href="logo.jpg" />
 </head>
 <body>
-    <a href="index.html" class="back-link">На главную</a>
-    
-    <div class="profile-container">
-        <div class="profile-header">
-            <h2>Мой профиль</h2>
-            
-            <div class="info-row">
-                <span class="info-label">Email:</span>
-                <span class="info-value" id="userEmail">Загрузка...</span>
-            </div>
-            <div class="info-row">
-                <span class="info-label">Имя:</span>
-                <span class="info-value" id="userName">Не указано</span>
-            </div>
-            <div class="info-row">
-                <span class="info-label">Дата регистрации:</span>
-                <span class="info-value" id="registrationDate">...</span>
-            </div>
+    <div class="app-shell">
+        <div class="top-bar">
+            <strong>Профиль</strong>
+            <a href="index.html" class="btn btn-secondary">← На главную</a>
         </div>
 
-        <div class="section">
-            <h3>Статистика</h3>
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-value" id="calendarDays">0</div>
-                    <div class="stat-label">Отмечено дней в календаре</div>
+        <div class="profile-container">
+            <div class="profile-header">
+                <h2>Мой профиль</h2>
+
+                <div class="info-row">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value" id="userEmail">Загрузка...</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Имя:</span>
+                    <span class="info-value" id="userName">Не указано</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Дата регистрации:</span>
+                    <span class="info-value" id="registrationDate">...</span>
                 </div>
             </div>
-        </div>
 
-        <div class="section">
-            <h3>Изменить имя</h3>
-            <div class="form-group">
-                <input type="text" id="newName" placeholder="Введите новое имя">
+            <div class="section">
+                <h3>Статистика</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="calendarDays">0</div>
+                        <div class="stat-label">Отмечено дней в календаре</div>
+                    </div>
+                </div>
             </div>
-            <button class="btn btn-primary" onclick="updateName()">Сохранить имя</button>
-            <div id="nameMessage"></div>
-        </div>
 
-        <div class="section">
-            <h3>Изменить email</h3>
-            <div class="form-group">
-                <input type="email" id="newEmail" placeholder="Введите новый email">
+            <div class="section">
+                <h3>Изменить имя</h3>
+                <div class="form-group">
+                    <input type="text" id="newName" placeholder="Введите новое имя">
+                </div>
+                <button class="btn btn-primary" onclick="updateName()">Сохранить имя</button>
+                <div id="nameMessage"></div>
             </div>
-            <button class="btn btn-primary" onclick="updateEmail()">Изменить email</button>
-            <div id="emailMessage"></div>
-        </div>
 
-        <div class="section">
-            <h3>Изменить пароль</h3>
-            <div class="form-group">
-                <input type="password" id="newPassword" placeholder="Новый пароль (мин. 6 символов)">
+            <div class="section">
+                <h3>Изменить email</h3>
+                <div class="form-group">
+                    <input type="email" id="newEmail" placeholder="Введите новый email">
+                </div>
+                <button class="btn btn-primary" onclick="updateEmail()">Изменить email</button>
+                <div id="emailMessage"></div>
             </div>
-            <div class="form-group">
-                <input type="password" id="confirmPassword" placeholder="Повторите пароль">
+
+            <div class="section">
+                <h3>Изменить пароль</h3>
+                <div class="form-group">
+                    <input type="password" id="newPassword" placeholder="Новый пароль (мин. 6 символов)">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="confirmPassword" placeholder="Повторите пароль">
+                </div>
+                <button class="btn btn-primary" onclick="updatePassword()">Изменить пароль</button>
+                <div id="passwordMessage"></div>
             </div>
-            <button class="btn btn-primary" onclick="updatePassword()">Изменить пароль</button>
-            <div id="passwordMessage"></div>
-        </div>
 
-        <div class="section" style="text-align: center;">
-            <button class="btn btn-secondary" onclick="logout()">Выйти из аккаунта</button>
-        </div>
+            <div class="section" style="text-align: center;">
+                <button class="btn btn-secondary" onclick="logout()">Выйти из аккаунта</button>
+            </div>
 
-        <div style="text-align: center; margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
-            <p style="color: #99D98C; font-size: 13px; margin-bottom: 10px;">Удаление аккаунта необратимо удалит все ваши данные.</p>
-            <button class="btn btn-danger" onclick="confirmDeleteAccount()">Удалить аккаунт</button>
+            <div style="text-align: center; margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+                <p style="color: #99D98C; font-size: 13px; margin-bottom: 10px;">Удаление аккаунта необратимо удалит все ваши данные.</p>
+                <button class="btn btn-danger" onclick="confirmDeleteAccount()">Удалить аккаунт</button>
+            </div>
         </div>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    
+    <script src="notifications.js"></script>
+
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyAWQTRrHHI0u0zuUrTj5vP0F-T0Dbd8kN8",
@@ -92,7 +98,7 @@
             messagingSenderId: "1035941660633",
             appId: "1:1035941660633:web:6e71187a3d5ccc813a7bc8"
         };
-        
+
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
         const auth = firebase.auth();
@@ -111,11 +117,11 @@
         async function loadProfile() {
             document.getElementById('userEmail').textContent = currentUser.email;
             document.getElementById('userName').textContent = currentUser.displayName || 'Не указано';
-            
+
             const creationTime = currentUser.metadata.creationTime;
             if (creationTime) {
                 const date = new Date(creationTime);
-                document.getElementById('registrationDate').textContent = 
+                document.getElementById('registrationDate').textContent =
                     date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
             }
 
@@ -206,10 +212,6 @@
             });
         }
 
-        function goToCalendar() {
-            window.location.href = 'calendar.html';
-        }
-
         async function confirmDeleteAccount() {
             const confirmed = confirm('Вы уверены? Это действие НЕОБРАТИМО. Все данные будут удалены.');
             if (!confirmed) return;
@@ -241,7 +243,6 @@
 
                 alert('Аккаунт успешно удален.');
                 window.location.href = 'index.html';
-                
             } catch (error) {
                 console.error('Ошибка удаления:', error);
                 if (error.code === 'auth/requires-recent-login') {
