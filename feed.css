@@ -1,0 +1,123 @@
+        body {
+            background-color: #121212;
+            color: #FFFFFF;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .feed-container {
+            max-width: 600px;
+            width: 100%;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #99D98C;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .back-link:hover { color: #52B69A; }
+        h2 { color: #52B69A; text-align: center; margin-bottom: 20px; }
+        
+        /* Форма создания поста */
+        .create-post {
+            background-color: #1E6091;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .create-post textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: #184E77;
+            border: 1px solid #52B69A;
+            border-radius: 6px;
+            color: #FFFFFF;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        .create-post textarea::placeholder { color: #99D98C; }
+        .create-post button {
+            margin-top: 10px;
+            width: 100%;
+            padding: 12px;
+            background-color: #52B69A;
+            color: #184E77;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .create-post button:hover { background-color: #3a9a7f; }
+        
+        /* Посты */
+        .post {
+            background-color: #1E6091;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .post-author {
+            font-weight: bold;
+            color: #52B69A;
+            font-size: 16px;
+        }
+        .post-time {
+            color: #99D98C;
+            font-size: 12px;
+        }
+        .post-content {
+            color: #FFFFFF;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .post-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .like-btn {
+            background: none;
+            border: none;
+            color: #99D98C;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+        }
+        .like-btn:hover { color: #DC2626; }
+        .like-btn.liked { color: #DC2626; }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #99D98C;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: auto;
+        }
+        .delete-btn:hover { color: #DC2626; }
+        
+        .empty-state {
+            text-align: center;
+            color: #99D98C;
+            padding: 40px 20px;
+        }
